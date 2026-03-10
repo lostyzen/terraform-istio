@@ -61,8 +61,10 @@ metadata:
 data:
   index.html: |
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Istio mTLS Demo</title>
         <style>
             body { font-family: system-ui, sans-serif; margin: 40px; background: #0f172a; color: #e2e8f0; }
@@ -76,15 +78,15 @@ data:
     <body>
         <div class="card">
             <h1>Istio Service Mesh</h1>
-            <p class="ok">mTLS active — Zero Trust enforced</p>
+            <p class="ok">mTLS active - Zero Trust enforced</p>
             <div class="info">
                 <span class="label">Encryption</span><br>
-                Client → ALB (ACM) → IngressGateway (cert-manager) → Pod (SPIFFE/mTLS)<br><br>
+                Client &rarr; ALB (ACM) &rarr; IngressGateway (cert-manager) &rarr; Pod (SPIFFE/mTLS)<br><br>
                 <span class="label">Namespace:</span> rt-application<br>
                 <span class="label">Sidecar:</span> Envoy (injected)<br>
                 <span class="label">PeerAuth:</span> STRICT<br>
             </div>
-            <p style="color:#64748b; font-size:13px;">terraform-istio — <a href="https://github.com/lostyzen/terraform-istio" style="color:#38bdf8;">github.com/lostyzen/terraform-istio</a></p>
+            <p style="color:#64748b; font-size:13px;">terraform-istio - <a href="https://github.com/lostyzen/terraform-istio" style="color:#38bdf8;">github.com/lostyzen/terraform-istio</a></p>
         </div>
     </body>
     </html>
