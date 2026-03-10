@@ -1,0 +1,30 @@
+# PeerAuthentication - mTLS enforcement
+#
+# Migration strategy:
+#   1. Start with PERMISSIVE (accepts both mTLS and plaintext)
+#   2. Verify all pods have sidecars (2/2 READY)
+#   3. Switch to STRICT (rejects plaintext)
+#
+# Rollback: kubectl patch peerauthentication default -n istio-system \
+#   --type='merge' -p='{"spec":{"mtls":{"mode":"PERMISSIVE"}}}'
+
+# Mesh-wide policy (istio-system = applies to all namespaces)
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT
+
+---
+# Namespace-level policy (mirrors mesh-wide, can be overridden per namespace)
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: rt-application
+spec:
+  mtls:
+    mode: STRICT

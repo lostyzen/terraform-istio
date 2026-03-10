@@ -1,0 +1,49 @@
+# ALB Ingress with HTTPS backend (triple encryption: segment 1 + 2)
+#
+# Segment 1: Client → ALB (ACM certificate - TLS termination)
+# Segment 2: ALB → IngressGateway (cert-manager self-signed - backend HTTPS)
+#
+# IMPORTANT: Replace the certificate-arn with your ACM certificate ARN
+# For sandbox without a domain, generate a self-signed cert and import it:
+#   openssl req -x509 -nodes -days 365 -newkey ec:secp256r1 \
+#     -keyout tls.key -out tls.crt -subj "/CN=sandbox-istio"
+#   aws acm import-certificate --certificate fileb://tls.crt \
+#     --private-key fileb://tls.key --region eu-west-1
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: istio-ingress-alb
+  namespace: istio-system
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: instance
+
+    # Backend HTTPS: ALB forwards traffic over HTTPS to IngressGateway
+    alb.ingress.kubernetes.io/backend-protocol: HTTPS
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz/ready
+    alb.ingress.kubernetes.io/healthcheck-port: status-port
+
+    # Listeners: HTTP (redirect) + HTTPS
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+
+    # TLS policy
+    alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+
+    # TODO: Replace with your ACM certificate ARN
+    # alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:eu-west-1:ACCOUNT_ID:certificate/CERT_ID
+
+    alb.ingress.kubernetes.io/tags: Environment=sandbox,Project=eks-istio-mtls
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: istio-ingressgateway
+                port:
+                  number: 443

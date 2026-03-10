@@ -1,0 +1,51 @@
+# AuthorizationPolicy - Zero Trust L7 access control
+#
+# Strategy: deny-all by default + explicit ALLOW for each flow
+# Deployment order matters: deploy ALLOW rules BEFORE deny-all
+
+# 1. ALLOW health checks on IngressGateway (deploy FIRST)
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-health-checks
+  namespace: istio-system
+spec:
+  action: ALLOW
+  selector:
+    matchLabels:
+      app: istio-ingressgateway
+  rules:
+    - to:
+        - operation:
+            paths: ["/healthz", "/healthz/ready"]
+            ports: ["15021"]
+
+---
+# 2. ALLOW IngressGateway → Application
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-ingress-to-app
+  namespace: rt-application
+spec:
+  action: ALLOW
+  selector:
+    matchLabels:
+      app: demo-app
+  rules:
+    - from:
+        - source:
+            namespaces: ["istio-system"]
+      to:
+        - operation:
+            methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"]
+
+---
+# 3. DENY all other traffic (deploy LAST)
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+  namespace: rt-application
+spec:
+  {}

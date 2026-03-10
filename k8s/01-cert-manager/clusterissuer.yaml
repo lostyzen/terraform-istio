@@ -1,0 +1,9 @@
+# Self-signed ClusterIssuer for internal TLS certificates
+# Used for: ALB → IngressGateway HTTPS (segment 2 of triple encryption)
+# Algorithm: ECDSA P-256 (fast, secure, compact)
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned-issuer
+spec:
+  selfSigned: {}

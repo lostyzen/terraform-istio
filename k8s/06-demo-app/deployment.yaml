@@ -1,0 +1,90 @@
+# Demo application - lightweight Nginx for Istio mesh validation
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+  namespace: rt-application
+  labels:
+    app: demo-app
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo-app
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: demo-app
+        version: v1
+    spec:
+      containers:
+        - name: app
+          image: public.ecr.aws/docker/library/nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+              name: http
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap:
+            name: demo-app-html
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-app-html
+  namespace: rt-application
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Istio mTLS Demo</title>
+        <style>
+            body { font-family: system-ui, sans-serif; margin: 40px; background: #0f172a; color: #e2e8f0; }
+            .card { background: #1e293b; padding: 32px; border-radius: 12px; max-width: 640px; border: 1px solid #334155; }
+            h1 { color: #38bdf8; margin-top: 0; }
+            .ok { color: #4ade80; font-weight: 600; }
+            .info { background: #0f172a; padding: 16px; border-radius: 8px; margin: 16px 0; font-family: monospace; font-size: 14px; line-height: 1.6; }
+            .label { color: #94a3b8; }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h1>Istio Service Mesh</h1>
+            <p class="ok">mTLS active — Zero Trust enforced</p>
+            <div class="info">
+                <span class="label">Encryption</span><br>
+                Client → ALB (ACM) → IngressGateway (cert-manager) → Pod (SPIFFE/mTLS)<br><br>
+                <span class="label">Namespace:</span> rt-application<br>
+                <span class="label">Sidecar:</span> Envoy (injected)<br>
+                <span class="label">PeerAuth:</span> STRICT<br>
+            </div>
+            <p style="color:#64748b; font-size:13px;">terraform-istio — <a href="https://github.com/lostyzen/terraform-istio" style="color:#38bdf8;">github.com/lostyzen/terraform-istio</a></p>
+        </div>
+    </body>
+    </html>

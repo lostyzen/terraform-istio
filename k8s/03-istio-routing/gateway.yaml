@@ -1,0 +1,30 @@
+# Istio Gateway - HTTPS termination from ALB
+# Uses the cert-manager TLS secret for HTTPS
+#
+# IMPORTANT: hosts must be ["*"] because the AWS ALB does not send
+# SNI (Server Name Indication) in the TLS ClientHello when using
+# backend-protocol: HTTPS. Specifying specific hosts causes 502 errors.
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: main-gateway
+  namespace: istio-system
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 8443
+        name: https
+        protocol: HTTPS
+      tls:
+        mode: SIMPLE
+        credentialName: ingressgateway-tls  # cert-manager secret
+      hosts:
+        - "*"
+    - port:
+        number: 8080
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"

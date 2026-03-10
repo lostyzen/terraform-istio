@@ -1,0 +1,18 @@
+# DestinationRule - client-side mTLS configuration
+#
+# IMPORTANT: A namespace-specific DestinationRule completely overrides
+# the mesh-wide one for matching hosts. If you create a DR in a namespace
+# without specifying tls.mode, it will default to DISABLE and break mTLS.
+# Always include trafficPolicy.tls.mode: ISTIO_MUTUAL in every DR.
+
+# Mesh-wide: all internal services use Istio-managed mTLS (SPIFFE certs)
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: default-mtls
+  namespace: istio-system
+spec:
+  host: "*.local"
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL

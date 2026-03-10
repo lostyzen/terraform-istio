@@ -1,0 +1,32 @@
+# Sidecar - restrict Envoy proxy visibility
+# Reduces memory footprint and attack surface
+
+# Mesh-wide default: only see istio-system and kube-system
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  egress:
+    - hosts:
+        - "istio-system/*"
+        - "kube-system/*"
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+
+---
+# rt-application: see own namespace + istio-system + kube-system
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: default
+  namespace: rt-application
+spec:
+  egress:
+    - hosts:
+        - "./*"
+        - "istio-system/*"
+        - "kube-system/*"
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY

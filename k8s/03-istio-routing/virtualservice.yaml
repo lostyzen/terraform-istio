@@ -1,0 +1,21 @@
+# VirtualService routing for the demo application
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: demo-app
+  namespace: rt-application
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - istio-system/main-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: demo-app.rt-application.svc.cluster.local
+            port:
+              number: 80
+          weight: 100

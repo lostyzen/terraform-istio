@@ -1,0 +1,22 @@
+# TLS certificate for the Istio IngressGateway
+# cert-manager auto-generates and rotates this certificate
+# The secret is mounted by the IngressGateway to terminate HTTPS from the ALB
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ingressgateway-cert
+  namespace: istio-system
+spec:
+  secretName: ingressgateway-tls
+  duration: 2160h    # 90 days
+  renewBefore: 360h  # Renew 15 days before expiry
+  issuerRef:
+    name: selfsigned-issuer
+    kind: ClusterIssuer
+  commonName: "istio-ingressgateway.istio-system.svc.cluster.local"
+  dnsNames:
+    - "istio-ingressgateway.istio-system.svc.cluster.local"
+    - "*.istio-system.svc.cluster.local"
+  privateKey:
+    algorithm: ECDSA
+    size: 256

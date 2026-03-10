@@ -1,0 +1,26 @@
+# Telemetry - enrich Prometheus metrics with mTLS labels
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system
+spec:
+  accessLogging:
+    - providers:
+        - name: envoy
+      filter:
+        expression: "response.code >= 400 || connection.mtls == false"
+
+  metrics:
+    - providers:
+        - name: prometheus
+      overrides:
+        - match:
+            metric: ALL_METRICS
+          tagOverrides:
+            connection_security_policy:
+              value: "conditional((connection.mtls | false), 'mutual_tls', 'plain_text')"
+            source_principal:
+              value: "source.principal | unknown"
+            destination_principal:
+              value: "destination.principal | unknown"

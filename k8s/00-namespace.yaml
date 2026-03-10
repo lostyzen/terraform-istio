@@ -1,0 +1,9 @@
+# Namespace with Istio sidecar injection enabled
+# Note: This namespace is already created by Terraform (main.tf)
+# This file is provided for reference or standalone use
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rt-application
+  labels:
+    istio-injection: enabled
